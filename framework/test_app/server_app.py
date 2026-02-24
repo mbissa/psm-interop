@@ -21,6 +21,7 @@ from typing import Iterator, Optional
 import framework.rpc
 from framework.rpc import grpc_channelz
 from framework.rpc import grpc_testing
+from framework.rpc import grpc_csds
 
 logger = logging.getLogger(__name__)
 
@@ -204,3 +205,14 @@ class XdsTestServer(framework.rpc.grpc.GrpcApp):
             self.channelz.sock_addresses_pretty(client_socket),
         )
         return server_socket
+
+    @property
+    @functools.lru_cache(None)
+    def csds(self) -> grpc_csds.CsdsClient:
+        return grpc_csds.CsdsClient(
+            self._make_channel(self.maintenance_port),
+            log_target=f"{self.hostname}:{self.maintenance_port}",
+        )
+
+    def get_csds_parsed(self, **kwargs) -> Optional[grpc_csds.DumpedXdsConfig]:
+        return self.csds.fetch_client_status_parsed(**kwargs)

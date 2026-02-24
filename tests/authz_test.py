@@ -190,6 +190,19 @@ class AuthzTest(xds_k8s_testcase.SecurityXdsKubernetesTestCase):
             },
         ]
 
+
+    def wait_for_rbac_policy(self, test_server: _XdsTestServer) -> None:
+        timeout = datetime.timedelta(seconds=60)
+        end_time = datetime.datetime.now() + timeout
+        while datetime.datetime.now() < end_time:
+            config = test_server.get_csds_parsed()
+            if config:
+                dump = str(config.client_config_dict).lower()
+                if 'rbac' in dump:
+                    return
+            time.sleep(2)
+        self.fail("Timed out waiting for RBAC policy on test server")
+
     def configure_and_assert(
         self,
         test_client: _XdsTestClient,
@@ -234,6 +247,7 @@ class AuthzTest(xds_k8s_testcase.SecurityXdsKubernetesTestCase):
 
         test_server: _XdsTestServer = self.startSecureTestServer()
         self.setupServerBackends()
+        self.wait_for_rbac_policy(test_server)
         test_client: _XdsTestClient = self.startSecureTestClient(test_server)
         time.sleep(_SETTLE_DURATION.total_seconds())
 
@@ -312,6 +326,7 @@ class AuthzTest(xds_k8s_testcase.SecurityXdsKubernetesTestCase):
 
         test_server: _XdsTestServer = self.startSecureTestServer()
         self.setupServerBackends()
+        self.wait_for_rbac_policy(test_server)
         test_client: _XdsTestClient = self.startSecureTestClient(test_server)
         time.sleep(_SETTLE_DURATION.total_seconds())
 
@@ -341,6 +356,7 @@ class AuthzTest(xds_k8s_testcase.SecurityXdsKubernetesTestCase):
 
         test_server: _XdsTestServer = self.startSecureTestServer()
         self.setupServerBackends()
+        self.wait_for_rbac_policy(test_server)
         test_client: _XdsTestClient = self.startSecureTestClient(test_server)
         time.sleep(_SETTLE_DURATION.total_seconds())
 
@@ -383,6 +399,7 @@ class AuthzTest(xds_k8s_testcase.SecurityXdsKubernetesTestCase):
 
         test_server: _XdsTestServer = self.startSecureTestServer()
         self.setupServerBackends()
+        self.wait_for_rbac_policy(test_server)
         test_client: _XdsTestClient = self.startSecureTestClient(test_server)
         time.sleep(_SETTLE_DURATION.total_seconds())
 
